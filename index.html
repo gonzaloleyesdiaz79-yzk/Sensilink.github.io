@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitio de Descargas — Futurista</title>
+<style>
+  :root{
+    --bg:#001026;
+    --card:#071226;
+    --muted:#9fb0c9;
+    --neon-1:#00f0ff;
+    --neon-2:#4eaaff;
+    --accent:#00ffd1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:linear-gradient(180deg,var(--bg) 0%, #00183a 100%);
+    color:#e6f3ff;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+    overflow-x:hidden;
+  }
+  /* --- Bienvenida --- */
+  .overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    z-index:100;background:#000;overflow:hidden;
+  }
+  .lamp{
+    position:absolute;inset:-50%;
+    background:conic-gradient(from 0deg,var(--neon-1),var(--neon-2),var(--neon-1));
+    filter:blur(200px);animation:moveLamp 10s linear infinite;
+  }
+  @keyframes moveLamp{
+    0%{transform:rotate(0deg);}
+    100%{transform:rotate(360deg);}
+  }
+  .welcome-card{
+    position:relative;z-index:2;text-align:center;
+  }
+  .welcome-title{
+    font-size:28px;font-weight:700;
+    background:linear-gradient(90deg,var(--neon-1),var(--neon-2),var(--neon-1));
+    -webkit-background-clip:text;color:transparent;
+    text-transform:uppercase;
+    animation:rainbow 3s linear infinite;
+  }
+  @keyframes rainbow{
+    0%{filter:hue-rotate(0deg);}
+    100%{filter:hue-rotate(360deg);}
+  }
+  .enter-btn{
+    margin-top:20px;padding:12px 24px;border:none;border-radius:999px;
+    background:linear-gradient(90deg,var(--neon-1),var(--neon-2));
+    color:#001026;font-weight:700;cursor:pointer;
+    box-shadow:0 0 25px rgba(0,240,255,0.5);
+    transition:transform .2s;
+  }
+  .enter-btn:hover{transform:scale(1.05);}
+  /* --- Principal --- */
+  main{max-width:1000px;margin:60px auto;padding:0 16px;}
+  header{text-align:center;margin-bottom:20px;}
+  .logo{
+    font-size:26px;font-weight:800;
+    background:linear-gradient(90deg,var(--neon-1),var(--neon-2));
+    -webkit-background-clip:text;color:transparent;
+    animation:rainbow 4s linear infinite;
+  }
+  .card{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:12px;padding:16px;margin-bottom:20px;
+    box-shadow:0 0 25px rgba(0,240,255,0.05);
+  }
+  .entry{
+    background:rgba(255,255,255,0.05);
+    padding:10px 14px;border-radius:10px;margin-bottom:10px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .entry h4{margin:0;font-size:15px;background:linear-gradient(90deg,var(--neon-1),var(--neon-2));-webkit-background-clip:text;color:transparent;}
+  .entry p{margin:4px 0 0;font-size:13px;color:var(--muted);}
+  .btn-download{
+    background:linear-gradient(90deg,var(--neon-2),var(--neon-1));
+    color:#001026;border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;
+  }
+  /* --- Panel Admin --- */
+  #adminPanel{
+    position:fixed;top:60px;right:20px;width:360px;max-width:90%;
+    background:rgba(0,10,30,0.9);
+    border:1px solid rgba(0,240,255,0.2);
+    box-shadow:0 0 30px rgba(0,240,255,0.2);
+    border-radius:12px;padding:16px;backdrop-filter:blur(8px);
+    display:none;z-index:200;
+  }
+  #adminPanel h3{margin-bottom:10px;color:var(--neon-1);}
+  #adminPanel input,#adminPanel textarea{
+    width:100%;margin-bottom:10px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:8px;padding:8px;color:#e6f3ff;
+  }
+  #adminPanel button{
+    border:none;border-radius:8px;padding:8px 12px;cursor:pointer;
+  }
+  #closeAdminBtn{
+    position:absolute;top:8px;right:8px;
+    background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.1);
+  }
+  .primary{
+    background:linear-gradient(90deg,var(--neon-2),var(--neon-1));
+    color:#001026;font-weight:700;
+  }
+</style>
+</head>
+<body>
+  <!-- Bienvenida -->
+  <div class="overlay" id="overlay">
+    <div class="lamp"></div>
+    <div class="welcome-card">
+      <div class="welcome-title">Bienvenido al sitio de descargas de Sensi Hack</div>
+      <button id="enterBtn" class="enter-btn">Acceder al sitio de descargas</button>
+    </div>
+  </div>
+
+  <!-- Panel Admin -->
+  <div id="adminPanel">
+    <button id="closeAdminBtn">✕</button>
+    <h3>Panel de Administración</h3>
+    <input id="titleInput" placeholder="Título del archivo">
+    <textarea id="descInput" placeholder="Descripción corta"></textarea>
+    <input id="linkInput" placeholder="Link de descarga (https://...)">
+    <button id="publishBtn" class="primary">Publicar</button>
+    <hr style="margin:12px 0;border-color:rgba(255,255,255,0.1)">
+    <div id="adminList"></div>
+  </div>
+
+  <!-- Contenido principal -->
+  <main id="main" style="display:none;">
+    <header><div class="logo">Sitio de Descargas</div></header>
+    <div class="card">
+      <h3>Descargas disponibles</h3>
+      <div id="downloads"></div>
+    </div>
+  </main>
+
+<script>
+const overlay = document.getElementById('overlay');
+const main = document.getElementById('main');
+const adminPanel = document.getElementById('adminPanel');
+const enterBtn = document.getElementById('enterBtn');
+const closeAdminBtn = document.getElementById('closeAdminBtn');
+const publishBtn = document.getElementById('publishBtn');
+const downloads = document.getElementById('downloads');
+const adminList = document.getElementById('adminList');
+let items = JSON.parse(localStorage.getItem('sensi_downloads')||'[]');
+let isAdmin = false;
+
+function render(){
+  downloads.innerHTML = '';
+  adminList.innerHTML = '';
+  if(items.length===0){
+    downloads.innerHTML = '<p style="color:var(--muted)">No hay descargas disponibles.</p>';
+  }
+  items.forEach((it,idx)=>{
+    const div=document.createElement('div');
+    div.className='entry';
+    div.innerHTML=`<div><h4>${it.title}</h4><p>${it.desc}</p></div>
+      <button class="btn-download" data-link="${it.link}">Descargar</button>`;
+    downloads.appendChild(div);
+    const row=document.createElement('div');
+    row.style.display='flex';row.style.justifyContent='space-between';
+    row.style.marginBottom='6px';
+    row.innerHTML=`<span>${it.title}</span>
+      <button data-del="${idx}" style="background:#ff6060;color:#fff;border:none;border-radius:6px;padding:4px 8px">Borrar</button>`;
+    adminList.appendChild(row);
+  });
+  document.querySelectorAll('.btn-download').forEach(btn=>{
+    btn.onclick=()=>window.open(btn.dataset.link,'_blank');
+  });
+  adminList.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick=()=>{
+      if(confirm('¿Eliminar publicación?')){
+        items.splice(btn.dataset.del,1);
+        localStorage.setItem('sensi_downloads',JSON.stringify(items));
+        render();
+      }
+    };
+  });
+}
+
+publishBtn.onclick=()=>{
+  const t=document.getElementById('titleInput').value.trim();
+  const d=document.getElementById('descInput').value.trim();
+  const l=document.getElementById('linkInput').value.trim();
+  if(!t||!l){alert('Completa título y link');return;}
+  items.unshift({title:t,desc:d,link:l});
+  localStorage.setItem('sensi_downloads',JSON.stringify(items));
+  render();
+  document.getElementById('titleInput').value='';
+  document.getElementById('descInput').value='';
+  document.getElementById('linkInput').value='';
+};
+
+enterBtn.onclick=()=>{
+  overlay.style.display='none';
+  main.style.display='block';
+  render();
+  const params = new URLSearchParams(location.search);
+  if(params.get('admin')==='sensi'){
+    adminPanel.style.display='block';
+    isAdmin=true;
+  }
+};
+
+closeAdminBtn.onclick=()=>{
+  adminPanel.style.display='none';
+  isAdmin=false;
+};
+</script>
+</body>
+</html>
